@@ -32,6 +32,8 @@ const REST = [W * 0.7, H * 0.64]; // where the hand rests while scrolling
     c.innerHTML = '<svg width="46" height="46" viewBox="0 0 24 24"><path d="M5 2.5l14.5 8.6-6.3 1.5-3.1 6.4z" fill="#fff" stroke="#0a0a0a" stroke-width="1.1" stroke-linejoin="round"/></svg>';
     r.style.cssText = base + 'width:72px;height:72px;border-radius:50%;border:3px solid rgba(240,181,58,.95);box-shadow:0 0 18px rgba(240,181,58,.55)';
     document.body.append(r, c); });
+  // a second of pre-roll on the new clock, unrecorded, so anything still settling (a finish fading back in) is done
+  for (let i = 0; i < FPS; i++) { await page.clock.runFor(DT); await page.waitForTimeout(25); }
 
   const cur = { x: REST[0], y: REST[1], o: 0, to: 1, ring: 1 };
   const take = []; let n = 0, focus = 0;

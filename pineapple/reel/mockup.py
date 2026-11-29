@@ -3,7 +3,7 @@ Presentation mock-up, step 2: the take from presentation.cjs, inside a browser w
 camera eases in on the cursor while the presenter is working on something and back out after, the window settles in
 at the start and the picture fades at the end. No text besides the address bar.
 
-    python3 mockup.py <take dir> <out.mp4> [--vertical]      # 1920×1080, or 1080×1920 with --vertical
+    python3 mockup.py <take dir> <out.mp4> [--vertical] [--skip N]   # 1920×1080, or 1080×1920; --skip drops the take's first N frames
 """
 import json, math, os, subprocess, sys
 from multiprocessing import Pool
@@ -13,6 +13,8 @@ SRC, OUT = sys.argv[1], sys.argv[2]
 VERT = '--vertical' in sys.argv
 OW, OH = (1080, 1920) if VERT else (1920, 1080)
 TAKE = json.load(open(f'{SRC}/take.json'))
+SKIP = int(sys.argv[sys.argv.index('--skip') + 1]) if '--skip' in sys.argv else 0
+TAKE['frames'] = TAKE['frames'][SKIP:]
 SW, SH = TAKE['width'], TAKE['height']                     # the site, as recorded
 S = (1000 if VERT else 1500) / SW                           # site scale inside the window
 BAR = round(SW * S * 0.027)                                 # title bar height
@@ -109,7 +111,7 @@ def render(job):
     wx, wy = round((X0 - ox) * z), round((Y0 - oy) * z)
     view.paste(win, (wx, wy), win)
     sw, sh = round(SW * S * z), round(SH * S * z); bar = round(BAR * z)
-    site = Image.open(f"{SRC}/{i + 1:05d}.jpg").convert('RGB').resize((sw, sh), Image.LANCZOS)
+    site = Image.open(f"{SRC}/{i + 1 + SKIP:05d}.jpg").convert('RGB').resize((sw, sh), Image.LANCZOS)
     view.paste(site, (wx, wy + bar), site_mask(sw, sh, max(2, round(R * z))))
     if fade < 1: view = Image.blend(Image.new('RGB', (OW, OH), (5, 5, 5)), view, fade)
     p = f'{TMP}/{i + 1:05d}.jpg'; view.save(p, quality=95); return p

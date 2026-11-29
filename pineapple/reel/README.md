@@ -33,3 +33,15 @@ python3 compose.py /tmp/reel-frames ../pineapple-reel.mp4
 ```
 
 Both need Playwright, Pillow, NumPy, ffmpeg and the Inter fonts.
+
+## Presentation mock-up (hero and exploded view, 27 s)
+
+The site in a browser window on a studio backdrop, presented live: the hero through all five finishes, then Inside from
+the nav, where the phone comes apart, goes back together, is turned by hand and has a real layer pulled out. The camera
+eases in on the cursor during each interaction. No captions. `pineapple-presentation.mp4` (1920×1080) and
+`pineapple-presentation-vertical.mp4` (1080×1920), 30 fps, no audio.
+
+```bash
+node presentation.cjs "http://localhost:4173/?quality=low" /tmp/pres   # one continuous take, plus take.json
+python3 mockup.py /tmp/pres ../pineapple-presentation.mp4              # add --vertical for 1080×1920
+```
