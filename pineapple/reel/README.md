@@ -34,14 +34,16 @@ python3 compose.py /tmp/reel-frames ../pineapple-reel.mp4
 
 Both need Playwright, Pillow, NumPy, ffmpeg and the Inter fonts.
 
-## Presentation (hero and exploded view, 20 s)
+## Presentation (hero and exploded view, 15 s)
 
 The site full screen, presented live: the hero through all five finishes, then Inside from the nav, where the phone
 comes apart into its ten layers; that exploded view dissolves into the photographed one and a real layer is pulled out.
 The camera eases in on the cursor during each interaction. No captions, no window or backdrop.
 `pineapple-presentation.mp4` (1920×1080) and `pineapple-presentation-vertical.mp4` (1080×1920, the site full width on
-black), 19.9 s, 30 fps, no audio. The take also records the phone going back together and being turned by hand; this
-cut leaves that out, keeping take frames 11–536, cross-fading 537–548 into 761–772, then 773 to the end.
+black), 15 s, 30 fps, no audio. The take also records the phone going back together and being turned by hand; this
+cut leaves that out, keeping take frames 11–536, cross-fading 537–548 into 761–772, then 773 to the end. To fit 15 s,
+the opening title is held 0.8 s, the hero's scroll through the five finishes plays about 1.6× and the phone coming
+apart about 1.25×; the dissolve and the layer pulled out play in real time.
 
 ```bash
 node presentation.cjs "http://localhost:4173/?quality=low" /tmp/pres   # one continuous take, plus take.json
