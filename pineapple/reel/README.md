@@ -34,16 +34,17 @@ python3 compose.py /tmp/reel-frames ../pineapple-reel.mp4
 
 Both need Playwright, Pillow, NumPy, ffmpeg and the Inter fonts.
 
-## Presentation mock-up (hero and exploded view, 20 s)
+## Presentation (hero and exploded view, 20 s)
 
-The site in a browser window on a studio backdrop, presented live: the hero through all five finishes, then Inside from
-the nav, where the phone comes apart into its ten layers; that exploded view dissolves into the photographed one and a
-real layer is pulled out. The camera eases in on the cursor during each interaction. No captions.
-`pineapple-presentation.mp4` (1920×1080) and `pineapple-presentation-vertical.mp4` (1080×1920), 19.9 s, 30 fps, no
-audio. The take also records the phone going back together and being turned by hand; this cut leaves that out, keeping
-take frames 11–536, cross-fading 537–548 into 761–772, then 773 to the end.
+The site full screen, presented live: the hero through all five finishes, then Inside from the nav, where the phone
+comes apart into its ten layers; that exploded view dissolves into the photographed one and a real layer is pulled out.
+The camera eases in on the cursor during each interaction. No captions, no window or backdrop.
+`pineapple-presentation.mp4` (1920×1080) and `pineapple-presentation-vertical.mp4` (1080×1920, the site full width on
+black), 19.9 s, 30 fps, no audio. The take also records the phone going back together and being turned by hand; this
+cut leaves that out, keeping take frames 11–536, cross-fading 537–548 into 761–772, then 773 to the end.
 
 ```bash
 node presentation.cjs "http://localhost:4173/?quality=low" /tmp/pres   # one continuous take, plus take.json
-python3 mockup.py /tmp/pres ../pineapple-presentation.mp4              # add --vertical for 1080×1920
+python3 mockup.py /tmp/pres ../pineapple-presentation.mp4 --plain      # --vertical for 1080×1920; without --plain the
+                                                                       # site sits in a browser window on a backdrop
 ```

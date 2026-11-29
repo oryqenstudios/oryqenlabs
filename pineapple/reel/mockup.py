@@ -3,33 +3,36 @@ Presentation mock-up, step 2: the take from presentation.cjs, inside a browser w
 camera eases in on the cursor while the presenter is working on something and back out after, the window settles in
 at the start and the picture fades at the end. No text besides the address bar.
 
-    python3 mockup.py <take dir> <out.mp4> [--vertical] [--skip N]   # 1920×1080, or 1080×1920; --skip drops the take's first N frames
+    python3 mockup.py <take dir> <out.mp4> [--vertical] [--skip N] [--plain]
+    # 1920×1080, or 1080×1920; --skip drops the take's first N frames; --plain drops the window and backdrop: the site
+    # fills the frame (full width on black when vertical)
 """
 import json, math, os, subprocess, sys
 from multiprocessing import Pool
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 SRC, OUT = sys.argv[1], sys.argv[2]
-VERT = '--vertical' in sys.argv
+VERT, PLAIN = '--vertical' in sys.argv, '--plain' in sys.argv
 OW, OH = (1080, 1920) if VERT else (1920, 1080)
 TAKE = json.load(open(f'{SRC}/take.json'))
 SKIP = int(sys.argv[sys.argv.index('--skip') + 1]) if '--skip' in sys.argv else 0
 TAKE['frames'] = TAKE['frames'][SKIP:]
 SW, SH = TAKE['width'], TAKE['height']                     # the site, as recorded
-S = (1000 if VERT else 1500) / SW                           # site scale inside the window
-BAR = round(SW * S * 0.027)                                 # title bar height
-R = round(BAR * 0.36)                                       # corner radius
+S = OW / SW if PLAIN else (1000 if VERT else 1500) / SW   # site scale inside the window (or the frame)
+BAR = 0 if PLAIN else round(SW * S * 0.027)                 # title bar height
+R = 0 if PLAIN else round(BAR * 0.36)                       # corner radius
 WW, WH = round(SW * S), round(SH * S) + BAR                 # window size
-X0, Y0 = (OW - WW) // 2, (OH - WH) // 2 - (40 if VERT else 0)
+X0, Y0 = (OW - WW) // 2, (OH - WH) // 2 - (40 if VERT and not PLAIN else 0)
 ZOOM = 1.7 if VERT else 1.45                                # how close the camera goes on a focus moment
-PAD = 0.12                                                  # backdrop margin, so the intro can start pulled back
-TMP = SRC.rstrip('/') + ('-mock-v' if VERT else '-mock')
+PAD = 0 if PLAIN else 0.12                                 # backdrop margin, so the intro can start pulled back
+TMP = SRC.rstrip('/') + ('-mock' if not PLAIN else '-plain') + ('-v' if VERT else '')
 FONT = '/usr/share/fonts/opentype/inter/Inter-Medium.otf'
 ease = lambda t: 1 - (1 - max(0.0, min(1.0, t))) ** 3
 
 
 def backdrop():
     """Studio black with a warm pool of light behind the window and the window's shadow, larger than the frame."""
+    if PLAIN: return Image.new('RGB', (OW, OH), (5, 5, 5)), (0, 0)
     bw, bh = round(OW * (1 + 2 * PAD)), round(OH * (1 + 2 * PAD)); ox, oy = round(OW * PAD), round(OH * PAD)
     im = Image.new('RGB', (bw, bh), (5, 5, 5))
     glow = Image.new('L', (bw, bh), 0); d = ImageDraw.Draw(glow)
@@ -83,7 +86,7 @@ def camera_path():
         zt, tx, ty = (ZOOM, cx, cy) if f['focus'] else (1.0, OW / 2, OH / 2)
         z += (zt - z) * 0.09; fx += (tx - fx) * 0.12; fy += (ty - fy) * 0.12
         intro = ease(i / 30)
-        zz = z * (0.9 + 0.1 * intro)
+        zz = z if PLAIN else z * (0.9 + 0.1 * intro)
         # never show past the backdrop
         hw, hh = OW / (2 * zz), OH / (2 * zz)
         mx, my = OW * PAD, OH * PAD
@@ -100,19 +103,21 @@ CHROME1 = None
 def init():
     global BACK, BOX, BOY, CHROME1
     BACK, (BOX, BOY) = backdrop()
-    CHROME1 = chrome(1.0)
+    CHROME1 = None if PLAIN else chrome(1.0)
 
 
 def render(job):
     i, z, cx, cy, fade = job
     ox, oy = cx - OW / (2 * z), cy - OH / (2 * z)            # top-left of the view, in frame coordinates
     view = BACK.crop((round(BOX + ox), round(BOY + oy), round(BOX + ox + OW / z), round(BOY + oy + OH / z))).resize((OW, OH), Image.BILINEAR)
-    win = CHROME1 if abs(z - 1) < 0.004 else chrome(z)
     wx, wy = round((X0 - ox) * z), round((Y0 - oy) * z)
-    view.paste(win, (wx, wy), win)
+    if not PLAIN:
+        win = CHROME1 if abs(z - 1) < 0.004 else chrome(z)
+        view.paste(win, (wx, wy), win)
     sw, sh = round(SW * S * z), round(SH * S * z); bar = round(BAR * z)
     site = Image.open(f"{SRC}/{i + 1 + SKIP:05d}.jpg").convert('RGB').resize((sw, sh), Image.LANCZOS)
-    view.paste(site, (wx, wy + bar), site_mask(sw, sh, max(2, round(R * z))))
+    if PLAIN: view.paste(site, (wx, wy))
+    else: view.paste(site, (wx, wy + bar), site_mask(sw, sh, max(2, round(R * z))))
     if fade < 1: view = Image.blend(Image.new('RGB', (OW, OH), (5, 5, 5)), view, fade)
     p = f'{TMP}/{i + 1:05d}.jpg'; view.save(p, quality=95); return p
 
